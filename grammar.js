@@ -31,8 +31,15 @@ module.exports = grammar(CSHARP, {
     [$.field_declaration, $.local_declaration_statement],
     [$._constructor_declaration_initializer, $._simple_name],
     [$.extension_body],
-    ...o,
+    // Inlining moves C#'s contextual keyword conflicts to the enclosing identifier.
+    ...o.map((conflict) =>
+      conflict.map((rule) =>
+        rule.name === "_reserved_identifier" ? $.identifier : rule,
+      ),
+    ),
   ],
+
+  inline: ($, o) => [...o, $._reserved_identifier],
 
   rules: {
     compilation_unit: ($) =>
@@ -376,6 +383,23 @@ module.exports = grammar(CSHARP, {
         "{",
         $._blended_content,
         "}",
+      ),
+
+    // Give completed conditionals a distinct statement reduction so recovery
+    // can retain the entire if/else chain when the enclosing brace is missing.
+    statement: ($, original) =>
+      choice(original, prec.dynamic(1, prec(2, $.if_statement))),
+
+    // Keep C# "else" above Razor's precedence 10 so it remains an extracted
+    // keyword. Razor still needs its own token to win over HTML text.
+    if_statement: ($) =>
+      prec.right(
+        seq(
+          "if",
+          $._parenthesized_condition,
+          field("consequence", $.statement),
+          optional(seq(token(prec(11, "else")), field("alternative", $.statement))),
+        ),
       ),
 
     razor_if: ($) =>
