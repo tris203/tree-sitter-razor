@@ -12,41 +12,29 @@ const CSHARP = require("tree-sitter-c-sharp/grammar").default;
 module.exports = grammar(CSHARP, {
   name: "razor",
 
-  extras: ($) => [$.razor_comment, $.comment, /\s+/],
+  extras: ($) => [
+    $.razor_comment,
+    $.comment,
+    $.documentation_comment,
+    $._preproc_directive,
+    $.preproc_else,
+    /\s+/,
+  ],
 
   conflicts: ($, o) => [
-    [$.razor_explicit_expression, $._expression_statement_expression],
+    [$.razor_explicit_expression, $.non_lvalue_expression],
+    [$.razor_explicit_expression, $.lvalue_expression],
 
-    [
-      $.preproc_if,
-      $.preproc_if_in_top_level,
-      $.preproc_if_in_expression,
-      $.preproc_if_in_attribute_list,
-    ],
-    [$.preproc_if, $.preproc_if_in_top_level],
-    [$.preproc_if, $.preproc_if_in_top_level, $.preproc_if_in_expression],
-    [$.preproc_if, $.preproc_if_in_top_level, $.preproc_if_in_attribute_list],
-    [
-      $.preproc_else,
-      $.preproc_else_in_top_level,
-      $.preproc_else_in_expression,
-      $.preproc_else_in_attribute_list,
-    ],
-    [$.declaration, $.preproc_if_in_top_level],
     [$.type_declaration, $.declaration],
     [$.method_declaration, $._local_function_declaration],
-    [$.declaration, $.preproc_else_in_top_level],
-    [
-      $.preproc_elif,
-      $.preproc_elif_in_top_level,
-      $.preproc_elif_in_expression,
-      $.preproc_elif_in_attribute_list,
-    ],
 
     [$.destructor_declaration, $._simple_name],
 
     [$.initializer_expression, $.razor_block],
     [$.field_declaration, $.local_declaration_statement],
+    [$._constructor_declaration_initializer, $._simple_name],
+    [$.extension_body],
+    [$._single_positional_pattern_clause, $.parenthesized_pattern],
     ...o,
   ],
 
@@ -87,16 +75,6 @@ module.exports = grammar(CSHARP, {
       choice(
         $.statement,
         $._node,
-
-        $.preproc_region,
-        $.preproc_endregion,
-        $.preproc_line,
-        $.preproc_pragma,
-        $.preproc_nullable,
-        $.preproc_error,
-        $.preproc_warning,
-        $.preproc_define,
-        $.preproc_undef,
       ),
 
     block: ($) => seq("{", repeat($._csharp_nodes), "}"),
@@ -218,23 +196,37 @@ module.exports = grammar(CSHARP, {
       ),
 
     razor_block: ($) =>
-      prec.left(
-        seq(
-          alias(
-            seq($._razor_marker, optional(choice("code", "functions"))),
-            "at_block",
+      prec.dynamic(
+        1,
+        prec.left(
+          seq(
+            alias(
+              seq($._razor_marker, optional(choice("code", "functions"))),
+              "at_block",
+            ),
+            "{",
+            repeat(choice(prec.dynamic(1, $.declaration), $.statement, $._node)),
+            "}",
           ),
-          "{",
-          repeat(choice($.declaration, seq($.statement), $._node)),
-          "}",
         ),
       ),
 
     razor_explicit_expression: ($) =>
-      prec.right(
-        seq(
-          alias($._razor_marker, "at_explicit"),
-          prec.right($.parenthesized_expression),
+      prec.dynamic(
+        1,
+        prec.right(
+          seq(
+            alias($._razor_marker, "at_explicit"),
+            prec.right(
+              choice(
+                $.parenthesized_expression,
+                alias(
+                  $._parenthesized_lvalue_expression,
+                  $.parenthesized_expression,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
 
@@ -382,13 +374,7 @@ module.exports = grammar(CSHARP, {
       seq(
         alias(seq($._razor_marker, "foreach"), "at_foreach"),
         "(",
-        choice(
-          seq(
-            field("type", $.type),
-            field("left", choice($.identifier, $.tuple_pattern)),
-          ),
-          field("left", $.expression),
-        ),
+        $._foreach_target,
         "in",
         field("right", $.expression),
         ")",

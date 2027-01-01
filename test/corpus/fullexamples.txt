@@ -512,7 +512,7 @@ Person? secondAuthor)
             (argument
               (string_literal
                 (string_literal_content)))))))
-    (local_declaration_statement
+    (field_declaration
       (variable_declaration
         (identifier)
         (variable_declarator
@@ -525,7 +525,7 @@ Person? secondAuthor)
                   (identifier))
                 (identifier))
               (argument_list))))))
-    (local_declaration_statement
+    (field_declaration
       (variable_declaration
         (nullable_type
           (identifier))
@@ -540,7 +540,7 @@ Person? secondAuthor)
             (argument_list
               (argument
                 (integer_literal)))))))
-    (local_declaration_statement
+    (field_declaration
       (variable_declaration
         (implicit_type)
         (variable_declarator

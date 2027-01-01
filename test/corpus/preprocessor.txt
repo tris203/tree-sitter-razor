@@ -1,0 +1,61 @@
+==================
+Preprocessor Directives
+==================
+
+<a href="#top">#1</a>
+@code {
+#region Fields
+    private int x = 1;
+#endregion
+#if DEBUG
+    private int y = 2;
+#else
+    private int y = 3;
+#endif
+    void M()
+    {
+#pragma warning disable CS0168
+        var s = "#";
+    }
+}
+
+---
+
+(compilation_unit
+  (element)
+  (razor_block
+    (preproc_region
+      (preproc_arg))
+    (field_declaration
+      (modifier)
+      (variable_declaration
+        (predefined_type)
+        (variable_declarator
+          (identifier)
+          (integer_literal))))
+    (preproc_endregion)
+    (preproc_if
+      (identifier))
+    (field_declaration
+      (modifier)
+      (variable_declaration
+        (predefined_type)
+        (variable_declarator
+          (identifier)
+          (integer_literal))))
+    (preproc_else)
+    (preproc_endif)
+    (method_declaration
+      (predefined_type)
+      (identifier)
+      (parameter_list)
+      (block
+        (preproc_pragma
+          (identifier))
+        (local_declaration_statement
+          (variable_declaration
+            (implicit_type)
+            (variable_declarator
+              (identifier)
+              (string_literal
+                (string_literal_content)))))))))
