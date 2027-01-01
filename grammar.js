@@ -22,19 +22,15 @@ module.exports = grammar(CSHARP, {
   ],
 
   conflicts: ($, o) => [
-    [$.razor_explicit_expression, $.non_lvalue_expression],
-    [$.razor_explicit_expression, $.lvalue_expression],
 
     [$.type_declaration, $.declaration],
     [$.method_declaration, $._local_function_declaration],
 
     [$.destructor_declaration, $._simple_name],
 
-    [$.initializer_expression, $.razor_block],
     [$.field_declaration, $.local_declaration_statement],
     [$._constructor_declaration_initializer, $._simple_name],
     [$.extension_body],
-    [$._single_positional_pattern_clause, $.parenthesized_pattern],
     ...o,
   ],
 
@@ -230,8 +226,132 @@ module.exports = grammar(CSHARP, {
         ),
       ),
 
+    // Razor ends an implicit expression at the first character that cannot
+    // continue a name, member access, call or index, so it is not a full C#
+    // expression: `@a + b` is `a` followed by text.
     razor_implicit_expression: ($) =>
-      seq(alias($._razor_marker, "at_implicit"), prec.left($.expression)),
+      seq(
+        alias($._razor_marker, "at_implicit"),
+        choice(
+          $._razor_implicit_value,
+          alias($._razor_implicit_await, $.await_expression),
+        ),
+      ),
+
+    _razor_implicit_await: ($) => seq("await", $._razor_implicit_value),
+
+    _razor_implicit_value: ($) =>
+      choice(
+        $._simple_name,
+        "this",
+        $.boolean_literal,
+        $.typeof_expression,
+        alias($._razor_implicit_member_access, $.member_access_expression),
+        alias($._razor_implicit_invocation, $.invocation_expression),
+        alias($._razor_implicit_element_access, $.element_access_expression),
+        alias(
+          $._razor_implicit_conditional_access,
+          $.conditional_access_expression,
+        ),
+      ),
+
+    // `a?.b`, with the rest of the chain applied to the binding as in C#.
+    _razor_implicit_conditional_access: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("condition", $._razor_implicit_value),
+          alias($._conditional_member_question, "?"),
+          $._razor_implicit_binding,
+        ),
+      ),
+
+    _razor_implicit_binding: ($) =>
+      choice(
+        $.member_binding_expression,
+        alias(
+          $._razor_implicit_binding_member_access,
+          $.member_access_expression,
+        ),
+        alias($._razor_implicit_binding_invocation, $.invocation_expression),
+        alias(
+          $._razor_implicit_binding_element_access,
+          $.element_access_expression,
+        ),
+        alias(
+          $._razor_implicit_binding_conditional_access,
+          $.conditional_access_expression,
+        ),
+      ),
+
+    _razor_implicit_binding_member_access: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("expression", $._razor_implicit_binding),
+          ".",
+          field("name", $._simple_name),
+        ),
+      ),
+
+    _razor_implicit_binding_invocation: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("function", $._razor_implicit_binding),
+          field("arguments", $.argument_list),
+        ),
+      ),
+
+    _razor_implicit_binding_element_access: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("expression", $._razor_implicit_binding),
+          field("subscript", $.bracketed_argument_list),
+        ),
+      ),
+
+    _razor_implicit_binding_conditional_access: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("condition", $._razor_implicit_binding),
+          alias($._conditional_member_question, "?"),
+          $._razor_implicit_binding,
+        ),
+      ),
+
+    _razor_implicit_member_access: ($) =>
+      prec.right(
+        1,
+        seq(
+          field(
+            "expression",
+            choice($._razor_implicit_value, $.predefined_type),
+          ),
+          ".",
+          field("name", $._simple_name),
+        ),
+      ),
+
+    _razor_implicit_invocation: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("function", $._razor_implicit_value),
+          field("arguments", $.argument_list),
+        ),
+      ),
+
+    _razor_implicit_element_access: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("expression", $._razor_implicit_value),
+          field("subscript", $.bracketed_argument_list),
+        ),
+      ),
 
     razor_lock: ($) =>
       seq(
