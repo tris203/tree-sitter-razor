@@ -105,6 +105,27 @@ Missing outer brace after a C# if block
         (return_statement)))
     (MISSING "}")))
 
+==================
+Missing outer brace after a C# else if chain
+==================
+
+@{
+    if (a) {
+        return;
+    } else if (b)
+        return;
+---
+
+(compilation_unit
+  (ERROR
+    (if_statement
+      condition: (identifier)
+      consequence: (block
+        (return_statement))
+      alternative: (if_statement
+        condition: (identifier)
+        consequence: (return_statement)))))
+
 ====
 Multiple Code Blocks
 ====

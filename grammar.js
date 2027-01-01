@@ -385,6 +385,11 @@ module.exports = grammar(CSHARP, {
         "}",
       ),
 
+    // Give completed conditionals a distinct statement reduction so recovery
+    // can retain the entire if/else chain when the enclosing brace is missing.
+    statement: ($, original) =>
+      choice(original, prec.dynamic(1, prec(2, $.if_statement))),
+
     // Keep C# "else" above Razor's precedence 10 so it remains an extracted
     // keyword. Razor still needs its own token to win over HTML text.
     if_statement: ($) =>
@@ -392,14 +397,10 @@ module.exports = grammar(CSHARP, {
         seq(
           "if",
           $._parenthesized_condition,
-          // A distinct block path lets recovery insert a missing outer "}".
-          field("consequence", choice($.statement, $.block)),
-          optional(seq(token(prec(11, "else")), field("alternative", $._else_body))),
+          field("consequence", $.statement),
+          optional(seq(token(prec(11, "else")), field("alternative", $.statement))),
         ),
       ),
-
-    // Reduce the alternative separately to preserve recovery in mixed markup.
-    _else_body: ($) => $.statement,
 
     razor_if: ($) =>
       seq(

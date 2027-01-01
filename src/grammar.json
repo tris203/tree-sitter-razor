@@ -5176,109 +5176,126 @@
       ]
     },
     "statement": {
-      "type": "PREC",
-      "value": 1,
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "block"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "break_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "checked_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "continue_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "do_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "empty_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "expression_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "fixed_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "for_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "return_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "lock_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "yield_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "switch_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "throw_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "try_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "unsafe_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "using_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "foreach_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "goto_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "labeled_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "if_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "while_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "local_declaration_statement"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "local_function_statement"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC",
+          "value": 1,
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "block"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "break_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "checked_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "continue_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "do_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "empty_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "expression_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "fixed_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "for_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "return_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "lock_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "yield_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "switch_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "throw_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "try_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "unsafe_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "using_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "foreach_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "goto_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "labeled_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "if_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "while_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "local_declaration_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "local_function_statement"
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "PREC",
+            "value": 2,
+            "content": {
+              "type": "SYMBOL",
+              "name": "if_statement"
+            }
+          }
+        }
+      ]
     },
     "break_statement": {
       "type": "SEQ",
@@ -6274,17 +6291,8 @@
             "type": "FIELD",
             "name": "consequence",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "statement"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "block"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "statement"
             }
           },
           {
@@ -6309,7 +6317,7 @@
                     "name": "alternative",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_else_body"
+                      "name": "statement"
                     }
                   }
                 ]
@@ -15279,10 +15287,6 @@
           "value": "}"
         }
       ]
-    },
-    "_else_body": {
-      "type": "SYMBOL",
-      "name": "statement"
     },
     "razor_if": {
       "type": "SEQ",
