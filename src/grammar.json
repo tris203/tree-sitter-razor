@@ -6274,32 +6274,43 @@
             "type": "FIELD",
             "name": "consequence",
             "content": {
-              "type": "SYMBOL",
-              "name": "statement"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "block"
+                }
+              ]
             }
           },
           {
             "type": "CHOICE",
             "members": [
               {
-                "type": "CHOICE",
+                "type": "SEQ",
                 "members": [
                   {
-                    "type": "SEQ",
-                    "members": [
-                      {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PREC",
+                      "value": 11,
+                      "content": {
                         "type": "STRING",
                         "value": "else"
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "alternative",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "statement"
-                        }
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "alternative",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_else_body"
+                    }
                   }
                 ]
               },
@@ -15269,6 +15280,10 @@
         }
       ]
     },
+    "_else_body": {
+      "type": "SYMBOL",
+      "name": "statement"
+    },
     "razor_if": {
       "type": "SEQ",
       "members": [
@@ -16565,7 +16580,7 @@
     ],
     [
       "_union_head",
-      "_reserved_identifier"
+      "identifier"
     ],
     [
       "modifier",
@@ -16577,7 +16592,7 @@
     ],
     [
       "with_element",
-      "_reserved_identifier"
+      "identifier"
     ],
     [
       "conditional_access_expression",
@@ -16699,47 +16714,47 @@
       "collection_expression"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "modifier"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "scoped_type"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "implicit_type"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "from_clause"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "implicit_type",
       "var_pattern"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "type_parameter_constraint"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "parameter",
       "scoped_type"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "_conditional_parameter",
       "scoped_type"
     ],
     [
-      "_reserved_identifier",
+      "identifier",
       "parameter"
     ],
     [
       "_record_declaration_initializer",
-      "_reserved_identifier"
+      "identifier"
     ],
     [
       "_simple_name",
@@ -16771,7 +16786,7 @@
     [
       "receiver_parameter",
       "scoped_type",
-      "_reserved_identifier"
+      "identifier"
     ]
   ],
   "precedences": [
@@ -16965,7 +16980,8 @@
     "_parameter_type_with_modifiers",
     "_top_level_item_no_statement",
     "_conditional_binding_operand",
-    "_conditional_binding"
+    "_conditional_binding",
+    "_reserved_identifier"
   ],
   "supertypes": [
     "declaration",

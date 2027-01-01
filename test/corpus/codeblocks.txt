@@ -89,6 +89,22 @@ Anonymous Code Blocks with Braces
               (identifier)
               (integer_literal))))))))
 
+==================
+Missing outer brace after a C# if block
+==================
+
+@{
+  if (ok) { return; }
+---
+
+(compilation_unit
+  (razor_block
+    (if_statement
+      (identifier)
+      (block
+        (return_statement)))
+    (MISSING "}")))
+
 ====
 Multiple Code Blocks
 ====
